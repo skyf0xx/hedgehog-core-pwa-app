@@ -15,38 +15,30 @@ decisions — **sync** and **remote entities**, each on or off — decided
 by `planner` during intake. Check it before assuming either's infra
 exists; a project can have neither, either, or both.
 
-### The skills — invoke these, don't improvise
+### The skills
 
-The discipline is packaged as skills. Use them; don't reconstruct their
-steps from memory:
 
-- **`hedgehog-orchestrating`** — the build loop every core shares:
-  `hedgehog claim` reserves ready layers' packets, each is built, and
-  `hedgehog verify` gates and commits it. Also holds the Correction
-  Protocol for fixing a wrong upstream step and the Stop Condition.
-- **`hedgehog-loop`** — this core's specifics for that loop: the layer
-  table, who builds each layer, the conventions inside a layer, and the
-  per-module review checklist. Invoke both at the start of any build
-  session and for "what's next".
+- **`hedgehog-orchestrating`** — the build loop every core shares, with
+  the Correction Protocol and the Stop Condition.
+- **`hedgehog-loop`** — this core's specifics for that loop: who builds
+  each layer, the conventions inside a layer, and the per-module review
+  checklist. Invoke both at the start of any build session and for
+  "what's next".
 <!-- hedgehog:bootstrap-only start -->
 - **`hedgehog-bootstrap-pwa-app-core`** — run **once**, at project
   start, to scaffold the core stack, the enforcement config, and
   whichever of sync/remote entities planning intake turned on. Skip if
   `nx.json` already exists.
 <!-- hedgehog:bootstrap-only end -->
-- **`conventional-commits`** — when a change spans several layers in one
-  working-tree pass and needs splitting back into per-layer commits
-  (mainly Correction Protocol cleanups).
+- **`conventional-commits`** — splits a multi-layer working-tree pass back
+  into per-layer commits (mainly Correction Protocol cleanups).
 
-### The agents — delegate the judgment calls
+### The agents
 
-`pwa-eng` builds every module's full sequence (schema → repository →
-hook → screen), one `hedgehog claim`ed packet at a time, gated by
-`hedgehog verify` — one agent for the whole vertical slice.
-`reviewer` runs the per-module checks the mechanical gate can't make,
-once a module's `join` task lands. See `hedgehog-loop` for exactly which
-agent owns which layer and the claim/verify sequencing — that skill is
-the source, not restated here.
+`pwa-eng` builds every module's full vertical slice from claimed packets.
+`reviewer` runs the per-module checks the mechanical gate can't make, once
+a module's `join` task lands. `hedgehog-loop` owns which agent builds which
+layer.
 
 ## The constants (do not deviate)
 
@@ -91,9 +83,9 @@ own storage engine (never addressed directly) and as the self-hosting
 target for Dexie Cloud, both deployment concerns, not application
 architecture.
 
-Don't substitute libraries. If a package or generator name changed
-upstream, verify against current docs before running — don't swap in a
-different library.
+The stack is locked. A package or generator name that changed upstream is
+verified against current docs, and a felt need for a new library is a
+stack question to flag first.
 
 ### Layer sequence
 
@@ -105,11 +97,10 @@ screen      Next.js + ShadCN/Tailwind — UX judgment folded into this layer
 join        workspace-wide, exclusive, once per module — the cross-module backstop
 ```
 
-No `service`, `contract`, or `controller` layer. A local-first app with
-no server tier has no HTTP boundary to validate at, and a repository
-plus a hook covers what a `service` layer would otherwise hold — folded
-in rather than carried as an always-empty sixth layer. Re-added only if
-a module surfaces real domain logic with nowhere else to live.
+No `service`, `contract`, or `controller` layer: a local-first app has no
+HTTP boundary to validate at, and a repository plus a hook covers what a
+`service` would hold. It returns only if a module surfaces real domain
+logic with nowhere else to live.
 
 ### Layout
 
@@ -144,19 +135,16 @@ commitlint.config.cjs
   BMAD/                       archival planning intake output (brief, PRD, UX spec, research) — write-once, from planner
 ```
 
-No `utils/`, `helpers/`, `misc/`, or a top-level `services/` — a feature
-owns its behavior; ESLint rejects those directory names. Check
-`.hedgehog/addons.yaml` before assuming `src/db/supabase.ts` or any sync
-wiring in `database.ts` is actually present in this codebase.
+A feature owns its behavior; ESLint rejects `utils/`, `helpers/`, `misc/`,
+and a top-level `services/`. Check `.hedgehog/addons.yaml` before assuming
+`src/db/supabase.ts` or sync wiring in `database.ts` exists.
 
 ### Generators (invoke, don't hand-author)
 
-Three Nx generators — `feature`, `entity`, `integration` — scaffold
-every layer; there is no `hedgehog generate` command, since `hedgehog`
-is the build-graph CLI and gains no generator verbs of its own. See
-`hedgehog-loop`'s `references/scaffolding.md` for the commands, flags,
-and the `--layer` contract against a claimed task's ALLOWED SCOPE —
-that file is the source, not restated here.
+Three Nx generators (`feature`, `entity`, `integration`) scaffold every
+layer; `hedgehog` has no generator verbs. `hedgehog-loop`'s
+`references/scaffolding.md` owns the commands, flags, and the `--layer`
+contract.
 
 ### Guardrails (lint-enforced, run in `join`'s verify and in CI)
 
@@ -185,14 +173,9 @@ Multi-table mutations run inside `db.transaction("rw", …)`.
   related entity by a second query against the other module's own
   repository, or a same-store join against its table — never by
   importing another module's repository file directly.
-- **No phase split to gate.** Schema through screen is one continuous
-  pass per module, all built by `pwa-eng`; `join` is the single
-  workspace-wide backstop after each module's `screen` lands.
-- **One layer = one commit**, with the Conventional Commit message the
-  layer's packet carries (`hedgehog core show` lists them). A commit that fails typecheck/lint/test does not
-  happen (lefthook gate).
-- **Fix wrong layers at the source** via the Correction Protocol — never
-  a downstream workaround.
+- **One layer = one commit**, with the message the layer's packet carries
+  (`hedgehog core show` lists them). A commit that fails
+  typecheck/lint/test does not happen (lefthook gate).
 - **Repository methods write only the fields they change**, never a
   read-modify-write over the whole record — required for Dexie Cloud's
   conflict semantics once sync is on, correct to do from the start.
@@ -209,6 +192,5 @@ Multi-table mutations run inside `db.transaction("rw", …)`.
 
 ### Hosting
 
-Do not default to Railway. See `hedgehog-bootstrap-pwa-app-core`'s
-"Hosting" section for the app/sync split and the default providers for
-each — that section is the source, not restated here.
+Not Railway by default. `hedgehog-bootstrap-pwa-app-core`'s "Hosting"
+section owns the app/sync split and the default providers.
