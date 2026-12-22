@@ -62,6 +62,9 @@ calls to a module's Dexie- or Supabase-backed repository, and external
 API responses too, never a substitute for the local DB itself) ·
 Tailwind v4 + hand-built ShadCN base · **`@serwist/next`**
 (manifest, service worker, precached app shell, offline fallback) ·
+`sharp` via `tools/brand-assets.mjs` (favicon, apple-touch icon, manifest
+icons, and the 1200x630 `og-image.png`, regenerated with `pnpm
+brand-assets`) ·
 client-generated string `id` keys (`crypto.randomUUID()`, collision-free
 across devices; the table's `id` becomes Dexie Cloud's `@id` marker when
 sync turns on — a hand-rolled or auto-increment ID scheme is not
