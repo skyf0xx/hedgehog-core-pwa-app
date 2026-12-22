@@ -57,6 +57,11 @@ regardless of which add-ons are on:
   this package.
 - PWA manifest, icons, and `@serwist/next` service-worker config wired
   in `src/app/`, precached app shell, offline fallback route.
+- Brand assets in `public/`: `favicon.svg`, `favicon.ico`,
+  `apple-touch-icon.png`, `og-image.png` (1200x630), and the manifest's
+  `icons/` set, all written by `tools/brand-assets.mjs` (`pnpm
+  brand-assets`). `src/app/layout.tsx` links them and carries the
+  `og:*` and `twitter:*` tags.
 - The full lint guardrail set — no `src/db/**` import outside
   `data/*.repository.ts`, no `indexedDB`/`localStorage` for app state
   beyond a named preferences allowlist, no deep feature import, no
@@ -113,6 +118,20 @@ should be fast and produce no lockfile changes. A lockfile diff here
 means the shipped `pnpm-lock.yaml` doesn't match `package.json` — that's
 a packaging bug in this package's `workspace/`, not something to patch
 locally (see **If verification fails**, below).
+
+### 3b. Brand the assets
+
+The copied assets are neutral placeholders. Regenerate them with the
+project's name and brand color from planning intake:
+
+```bash
+pnpm brand-assets --name "<project name>" --color "<brand hex>" --background "<contrast hex>"
+```
+
+Omit a flag the intake did not decide; its default stays. The share
+image is a placeholder carrying the project name on the brand color,
+present from the first build onward. Set `NEXT_PUBLIC_SITE_URL` in
+`.env.local` once the deploy origin is known.
 
 ### 4. Read `.hedgehog/addons.yaml`
 

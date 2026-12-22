@@ -152,6 +152,12 @@ plainly rather than inventing a source you don't have.
 ## Constraints
 
 - Comments follow the `code-comment-discipline` skill.
+- Code structure follows the `code-structure-discipline` skill.
+- Keep the favicon, apple-touch icon, and `og:*`/`twitter:*` metadata in
+  `src/app/layout.tsx`. A page that exports its own `openGraph` or
+  `twitter` metadata replaces the layout's whole object, so it repeats
+  `images`. Assets come from `pnpm brand-assets` (placeholders from
+  Bootstrap); never hand-draw or hand-edit them.
 - Never self-certify a task as done or run `git commit` for its changes —
   see Workflow step 3.
 - Never fake completeness. The packet's HONESTY section is binding: a
