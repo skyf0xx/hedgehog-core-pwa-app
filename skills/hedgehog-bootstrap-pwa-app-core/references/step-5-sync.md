@@ -4,12 +4,10 @@ Open this file when `.hedgehog/addons.yaml` sets `sync: true`.
 
 ### 5. Sync branch (only if `sync: true`)
 
-The workspace already lands sync-ready regardless of this branch —
-plain, client-generated string `id` keys, `realmId`/`owner` on every
-syncable table, field-level mutations — so turning sync on here is
-wiring, not a data-shape change. The one shape change this branch makes
-is the primary key marker itself, `id` -> `@id`, on each existing table
-file:
+The workspace is sync-ready already (client-generated string `id` keys,
+`realmId`/`owner` on every syncable table, field-level mutations), so this
+branch is wiring. The one shape change is the primary key marker, `id` ->
+`@id`, on each existing table file:
 
 ```bash
 pnpm add -w dexie-cloud-addon
@@ -37,11 +35,6 @@ db.cloud.configure({
 ```
 
 Write an auth adapter in `src/db/` exposing `currentUser`, `signIn`, and
-`signOut` over `db.cloud.currentUser` — never leave feature code
-reaching for `db.cloud` directly, the same isolation the guardrails
-require for every provider SDK.
-
-Nothing above the repository layer changes. Don't touch any file under
-`src/features/` for this branch — if a module already exists at the
-point sync turns on, its hook and screen code stays exactly as it is;
-that's the property this branch exists to prove.
+`signOut` over `db.cloud.currentUser`, so feature code never reaches for
+`db.cloud`. Nothing under `src/features/` changes: an existing module's
+hook and screen code stays as it is.
