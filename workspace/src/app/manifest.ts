@@ -2,9 +2,8 @@ import type { MetadataRoute } from 'next';
 
 /**
  * Next's manifest route (App Router convention: src/app/manifest.ts ->
- * /manifest.webmanifest). Icons point at placeholder paths under
- * public/icons/ — providing real icon assets is a bootstrap-time or
- * project concern, not this core's.
+ * /manifest.webmanifest). Icons point at the files
+ * `pnpm brand-assets` writes under public/icons/.
  *
  * `force-static` is required under `output: 'export'` — static export
  * needs every route to declare it can be fully prerendered with no
@@ -31,6 +30,12 @@ export default function manifest(): MetadataRoute.Manifest {
         src: '/icons/icon-512.png',
         sizes: '512x512',
         type: 'image/png',
+      },
+      {
+        src: '/icons/icon-maskable-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable',
       },
     ],
   };
