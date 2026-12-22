@@ -19,17 +19,11 @@ client from the same two variables; point it at `src/db/supabase.ts` in
 that module's `repository` layer. Only those repository files and
 `src/db/supabase.ts` import `@supabase/supabase-js`.
 
-Which entities are actually `--remote` is a per-entity decision made
-later, at build time, by whoever runs the `entity` generator for that
-module — not a bootstrap decision. This branch only wires the
-client those entities' repositories and Edge Functions will need to
-exist; it creates no domain schema, no migration, and no
-`supabase/migrations/` directory of its own. That first migration file
-lands with the first `--remote` module's `schema` layer, in the normal
-build loop, not here.
+Which entities are `--remote` is decided per entity at build time by
+whoever runs the `entity` generator. This branch wires the client only: no
+domain schema, no migration, no `supabase/migrations/` directory (the
+first `--remote` module's `schema` layer lands that).
 
-If a project's Supabase auth needs to share identity with Dexie Cloud
-(both branches on), record that choice in `.hedgehog/addons.yaml`
-alongside the two booleans rather than deciding it silently here — it's
-a real per-project decision, and this skill
-only wires the client, not the identity model on top of it.
+If Supabase auth needs to share identity with Dexie Cloud (both branches
+on), record the choice in `.hedgehog/addons.yaml` beside the two booleans
+rather than deciding it here.
